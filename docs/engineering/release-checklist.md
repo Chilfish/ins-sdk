@@ -1,6 +1,6 @@
 # Release Checklist
 
-**项目**: `@chilfish/ins-sdk`（CLI 二进制 `dl-ins`） | **最后更新**: 2026-11-22
+**项目**: `@chilfish/ins-sdk`（CLI 二进制 `dl-ins`） | **最后更新**: 2026-12-12
 
 > 发布到 npm。目标：每个「里程碑发布」的产物在真实环境验证通过，不留已知回归。
 > 本文档覆盖**里程碑发布**（打 tag → CI 发布 npm → 手写 GitHub Release）的完整清单。
@@ -110,6 +110,15 @@
 - 首次配置后必须在 npm 要求的期限内成功发布一次，Trusted Publisher 才会从 `Pending validation` 变为生效
 
 ## 发布记录
+
+### 0.3.2（2026-12-12）
+
+- 包名改为 `@chilfish/ins-sdk`；共创帖子的共创作者头像在解析、导出与媒体下载链路补齐
+- 发布提交 `chore(release): v0.3.2`，tag `v0.3.2`；新包首次发布由维护者手动完成，Trusted Publisher 配置已绑定 `Chilfish/ins-sdk` + `publish.yml`
+- 离线门禁：typecheck / lint / 234 tests / build 全绿
+- 真实环境冒烟：临时目录从 registry 安装 0.3.2，`dl-ins --version` 输出 `0.3.2`
+- registry：`latest = 0.3.2`
+- GitHub Release v0.3.2 已创建
 
 ### 0.3.0（2026-11-22）
 
