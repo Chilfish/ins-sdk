@@ -7,7 +7,7 @@
 ## 1. 项目概览
 
 ```
-gallery-dl-ins/
+ins-sdk/
 ├── src/                  # 所有源码
 │   ├── index.ts          # 公共 API 入口（barrel export）
 │   ├── sdk.ts            # 高层 SDK 封装（InstagramSDK）

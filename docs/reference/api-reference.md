@@ -1,16 +1,16 @@
 # API 参考
 
-> `@chilfish/gallery-dl-instagram` v0.3.1 — 公开导出面（`src/index.ts` + `src/node.ts`）。
+> `@chilfish/ins-sdk` v0.3.2 — 公开导出面（`src/index.ts` + `src/node.ts`）。
 > 用法示例见 [guide/sdk.md](../guide/sdk.md)；内部实现见 [engineering/architecture.md](../engineering/architecture.md)。
 
 ## 入口
 
 ```typescript
 // 平台无关核心 + Instagram 模块
-import { … } from '@chilfish/gallery-dl-instagram'
+import { … } from '@chilfish/ins-sdk'
 
 // Node.js 便利工厂（cookies → HttpClient + fs Storage，可选代理）
-import { createSDK } from '@chilfish/gallery-dl-instagram/node'
+import { createSDK } from '@chilfish/ins-sdk/node'
 ```
 
 只有这两个子路径。**不存在 `./cli` 导出**——CLI adapter 是内部实现，只通过 `dl-ins` bin 暴露。
@@ -24,7 +24,7 @@ import { createSDK } from '@chilfish/gallery-dl-instagram/node'
 所有提取器的基类。
 
 ```typescript
-import { Extractor } from '@chilfish/gallery-dl-instagram'
+import { Extractor } from '@chilfish/ins-sdk'
 ```
 
 | 成员 | 类型 | 说明 |
@@ -126,7 +126,7 @@ class PrintJob extends Job   // 用 ANSI 边框打印帖子/资料，不写文�
 ## Config
 
 ```typescript
-import { ConfigManager } from '@chilfish/gallery-dl-instagram'
+import { ConfigManager } from '@chilfish/ins-sdk'
 
 class ConfigManager {
   constructor(data?: Config)
@@ -145,7 +145,7 @@ interface Config { [key: string]: ConfigValue }
 ## Messages
 
 ```typescript
-import { directory, queue, url } from '@chilfish/gallery-dl-instagram'
+import { directory, queue, url } from '@chilfish/ins-sdk'
 
 function directory(metadata?: Metadata): DirectoryMsg
 function url(u: string, metadata?: Metadata): UrlMsg
@@ -263,7 +263,7 @@ import {
   createBunProxyHttpClient,
   createProxyHttpClient,
   isBunRuntime,
-} from '@chilfish/gallery-dl-instagram'
+} from '@chilfish/ins-sdk'
 
 function isBunRuntime(): boolean
 function assertHttpProxy(proxy: string): void            // 非法 scheme 抛错
@@ -280,7 +280,7 @@ function createProxyHttpClient(proxy: string): HttpClient // 仅 Bun；Node 请�
 ### `InstagramExtractor`（abstract）
 
 ```typescript
-import { InstagramExtractor } from '@chilfish/gallery-dl-instagram'
+import { InstagramExtractor } from '@chilfish/ins-sdk'
 ```
 
 | 成员 | 类型 | 说明 |
@@ -399,7 +399,7 @@ class InstagramRestAPI {
 ### Parsers
 
 ```typescript
-import { extractAudio, extractTaggedUsers, parsePostGraphql, parsePostRest } from '@chilfish/gallery-dl-instagram'
+import { extractAudio, extractTaggedUsers, parsePostGraphql, parsePostRest } from '@chilfish/ins-sdk'
 
 function parsePostRest(post: InstagramPost, cfg: ParserConfig): ParsedPost
 function parsePostGraphql(post: Record<string, unknown>, cfg: ParserConfig): ParsedPost
@@ -463,7 +463,7 @@ interface ParserConfig {
 ### ID Codec
 
 ```typescript
-import { idFromShortcode, shortcodeFromId } from '@chilfish/gallery-dl-instagram'
+import { idFromShortcode, shortcodeFromId } from '@chilfish/ins-sdk'
 
 function idFromShortcode(shortcode: string): string        // shortcode → 数字 ID
 function shortcodeFromId(postId: string | number): string  // 数字 ID → shortcode
@@ -477,7 +477,7 @@ function shortcodeFromId(postId: string | number): string  // 数字 ID → shor
 import {
   ensureHttpScheme, extr, extract, findTags,
   nameExtFromURL, parseInt, parseUnicodeEscapes, unescape, unquote,
-} from '@chilfish/gallery-dl-instagram'
+} from '@chilfish/ins-sdk'
 ```
 
 | 函数 | 说明 |

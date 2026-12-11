@@ -1,20 +1,20 @@
 # SDK 使用指南
 
-> `@chilfish/gallery-dl-instagram` — 不只是 CLI，更是一个可嵌入任何平台的 SDK。
+> `@chilfish/ins-sdk` — 不只是 CLI，更是一个可嵌入任何平台的 SDK。
 > 全量导出面见 [reference/api-reference.md](../reference/api-reference.md)。
 
 ## 快速开始
 
 ```bash
-npm install @chilfish/gallery-dl-instagram
+npm install @chilfish/ins-sdk
 # 或
-bun add @chilfish/gallery-dl-instagram
+bun add @chilfish/ins-sdk
 ```
 
 ### 一行代码下载（Node.js）
 
 ```ts
-import { createSDK } from '@chilfish/gallery-dl-instagram/node'
+import { createSDK } from '@chilfish/ins-sdk/node'
 
 const ig = await createSDK({
   cookies: 'ds_user_id=...; sessionid=...; csrftoken=...; ig_did=...',
@@ -54,7 +54,7 @@ for await (const msg of ig.extract('https://www.instagram.com/p/ABC123/')) {
 ## 高层 API：`InstagramSDK`
 
 ```ts
-import { createSDK } from '@chilfish/gallery-dl-instagram/node'
+import { createSDK } from '@chilfish/ins-sdk/node'
 
 // Node.js：自动创建 fetch HttpClient + fs Storage
 const ig = await createSDK({
@@ -63,7 +63,7 @@ const ig = await createSDK({
 ```
 
 ```ts
-import { InstagramSDK } from '@chilfish/gallery-dl-instagram'
+import { InstagramSDK } from '@chilfish/ins-sdk'
 
 // 任意平台：可完全省略选项 —— http 默认使用内置 fetch 客户端
 const ig = new InstagramSDK({
@@ -88,7 +88,7 @@ const ig = new InstagramSDK({
 Node.js 下通过 `proxy` 让所有请求走 HTTP(S) 代理：
 
 ```ts
-import { createSDK } from '@chilfish/gallery-dl-instagram/node'
+import { createSDK } from '@chilfish/ins-sdk/node'
 
 const ig = await createSDK({
   cookies: 'ds_user_id=...; sessionid=...',
@@ -104,8 +104,8 @@ const ig = await createSDK({
 已有自定义 HTTP 层时，可单独创建代理客户端：
 
 ```ts
-import { createProxyFetch } from '@chilfish/gallery-dl-instagram/node'
-import { InstagramSDK } from '@chilfish/gallery-dl-instagram'
+import { createProxyFetch } from '@chilfish/ins-sdk/node'
+import { InstagramSDK } from '@chilfish/ins-sdk'
 
 const ig = new InstagramSDK({
   http: createProxyFetch('http://127.0.0.1:7890', { cookie: 'sessionid=...' }),
@@ -164,7 +164,7 @@ const stats = await ig.download('https://www.instagram.com/p/ABC123/', './my-pho
 非 Node.js 环境（浏览器 / Deno / Workers）自己实现三个接口即可。
 
 ```ts
-import type { HttpClient, HttpResponse, Storage, Logger } from '@chilfish/gallery-dl-instagram'
+import type { HttpClient, HttpResponse, Storage, Logger } from '@chilfish/ins-sdk'
 
 // 1. HttpClient（download/extract 都必需）
 const http: HttpClient = {
@@ -201,7 +201,7 @@ const log: Logger = {
 ### 手动组装 extractor + job
 
 ```ts
-import { ConfigManager, DownloadJob, InstagramPostExtractor } from '@chilfish/gallery-dl-instagram'
+import { ConfigManager, DownloadJob, InstagramPostExtractor } from '@chilfish/ins-sdk'
 
 const config = new ConfigManager({
   extractor: { instagram: { videos: true, 'max-posts': 50 } },
@@ -225,7 +225,7 @@ await job.run()
 消息是 discriminated union，`msg.type` 自动收窄：
 
 ```ts
-import type { Message, DirectoryMsg, UrlMsg, QueueMsg } from '@chilfish/gallery-dl-instagram'
+import type { Message, DirectoryMsg, UrlMsg, QueueMsg } from '@chilfish/ins-sdk'
 
 function handle(msg: Message) {
   if (msg.type === 'url') {
@@ -382,7 +382,7 @@ const browserHttp: HttpClient = {
 ## Deno 示例
 
 ```ts
-import { InstagramSDK } from 'npm:@chilfish/gallery-dl-instagram'
+import { InstagramSDK } from 'npm:@chilfish/ins-sdk'
 
 const ig = new InstagramSDK({
   http: {

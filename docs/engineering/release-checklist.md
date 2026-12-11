@@ -1,6 +1,6 @@
 # Release Checklist
 
-**项目**: `@chilfish/gallery-dl-instagram`（CLI 二进制 `dl-ins`） | **最后更新**: 2026-11-22
+**项目**: `@chilfish/ins-sdk`（CLI 二进制 `dl-ins`） | **最后更新**: 2026-11-22
 
 > 发布到 npm。目标：每个「里程碑发布」的产物在真实环境验证通过，不留已知回归。
 > 本文档覆盖**里程碑发布**（打 tag → CI 发布 npm → 手写 GitHub Release）的完整清单。
@@ -28,12 +28,12 @@
 
 ## 包身份核验
 
-- [ ] `package.json#name` = `@chilfish/gallery-dl-instagram`
+- [ ] `package.json#name` = `@chilfish/ins-sdk`
 - [ ] `package.json#bin` = `{ "dl-ins": "dist/dl-ins.mjs" }`（npm 11 会把带 `./` 前缀的 bin 判为无效并移除）
 - [ ] `package.json#exports` 只有 `.` 与 `./node`
 - [ ] `files` 只包含 `LICENSE` / `README.md` / `dist`
 - [ ] `bun pm pack --dry-run` 产物不含 `data/`、`.env`、测试与源文件
-- [ ] `npm view @chilfish/gallery-dl-instagram version` 与本次版本不重复
+- [ ] `npm view @chilfish/ins-sdk version` 与本次版本不重复
 
 ## 功能冒烟（真实环境，手动）
 
@@ -51,7 +51,7 @@
 - [ ] `src/index.ts` / `src/node.ts` 的导出与 [api-reference.md](../reference/api-reference.md) 一致
 - [ ] 新增公开 API 有 JSDoc 与文档条目
 - [ ] 类型声明 `dist/index.d.ts` / `.d.cts` 正常生成
-- [ ] 下游安装冒烟：临时目录 `npm i @chilfish/gallery-dl-instagram@<version>` 后能 `import` 且 `dl-ins --version` 正确
+- [ ] 下游安装冒烟：临时目录 `npm i @chilfish/ins-sdk@<version>` 后能 `import` 且 `dl-ins --version` 正确
 
 ## 发布步骤
 
@@ -84,27 +84,27 @@
 
 ### 发布后（核验）
 
-8. `npm view @chilfish/gallery-dl-instagram dist-tags` 指向新版本
-   - npm 11 发布后先进入 `Validating` 状态数分钟，期间 `npm view <pkg>@<version>` 返回 404。用 `npm stage list @chilfish/gallery-dl-instagram` 确认状态，**不要重复发布**
+8. `npm view @chilfish/ins-sdk dist-tags` 指向新版本
+   - npm 11 发布后先进入 `Validating` 状态数分钟，期间 `npm view <pkg>@<version>` 返回 404。用 `npm stage list @chilfish/ins-sdk` 确认状态，**不要重复发布**
 9. 临时目录安装并从 registry 冒烟：
 
    ```bash
-   npm i --prefix "$env:TEMP/gdl-ins-check" @chilfish/gallery-dl-instagram@<version>
-   node "$env:TEMP/gdl-ins-check/node_modules/@chilfish/gallery-dl-instagram/dist/dl-ins.mjs" --version
+   npm i --prefix "$env:TEMP/ins-sdk-check" @chilfish/ins-sdk@<version>
+   node "$env:TEMP/ins-sdk-check/node_modules/@chilfish/ins-sdk/dist/dl-ins.mjs" --version
    ```
 
 10. npm 页面显示 provenance 与 Trusted Publisher 状态
 11. 创建 GitHub Release：以 CHANGELOG 版本节为底稿，补 `### 安装` 与末尾 `Closes #<n>`
 
     ```bash
-    gh release create v<version> --repo Chilfish/gallery-dl-ins --notes-file <file>
+    gh release create v<version> --repo Chilfish/ins-sdk --notes-file <file>
     ```
 
 12. 确认关联 issue 已关闭；回填本文档的发布记录
 
 ## 发布凭据（Trusted Publisher / OIDC）
 
-- npm 包设置里的 Trusted Publisher：GitHub 仓库 `Chilfish/gallery-dl-ins`、工作流文件名 `publish.yml`、权限 publish / stage publish / dist-tag
+- npm 包设置里的 Trusted Publisher：GitHub 仓库 `Chilfish/ins-sdk`、工作流文件名 `publish.yml`、权限 publish / stage publish / dist-tag
 - workflow 需要 `permissions.id-token: write`（换取 npm OIDC token）；`contents` 保持只读，GitHub Release 由维护者手写
 - 不使用 `NPM_TOKEN` / `NODE_AUTH_TOKEN`；`actions/setup-node` 不配置 `registry-url`，避免写入占位 token 的 `.npmrc`
 - 首次配置后必须在 npm 要求的期限内成功发布一次，Trusted Publisher 才会从 `Pending validation` 变为生效

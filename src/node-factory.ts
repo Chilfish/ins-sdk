@@ -5,7 +5,7 @@
  * Only use this in Node.js environments.
  *
  * ```ts
- * import { createSDK } from '@chilfish/gallery-dl-instagram/node'
+ * import { createSDK } from '@chilfish/ins-sdk/node'
  * const ig = await createSDK({ cookies: 'ds_user_id=...; sessionid=...' })
  * ```
  */
@@ -26,7 +26,7 @@ import { InstagramSDK } from './sdk'
  * by the fetch transport.
  *
  * ```ts
- * import { createProxyFetch } from '@chilfish/gallery-dl-instagram/node'
+ * import { createProxyFetch } from '@chilfish/ins-sdk/node'
  * const http = createProxyFetch('http://127.0.0.1:7890')
  * ```
  */
@@ -113,7 +113,7 @@ function readEnvProxy(): string | undefined {
  * with CSRF token extraction.  Pass ``http`` directly for custom adapters.
  *
  * ```ts
- * import { createSDK } from '@chilfish/gallery-dl-instagram/node'
+ * import { createSDK } from '@chilfish/ins-sdk/node'
  *
  * // Node.js with cookies
  * const ig = await createSDK({ cookies: 'ds_user_id=...; sessionid=...' })

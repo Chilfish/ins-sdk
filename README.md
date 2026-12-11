@@ -1,4 +1,4 @@
-# gallery-dl-instagram
+# @chilfish/ins-sdk
 
 > TypeScript 移植版 Instagram 媒体提取器 — 平台无关核心 + Node.js adapter + CLI。
 > 原 Python 实现为 [gallery-dl](https://github.com/mikf/gallery-dl)。
@@ -17,13 +17,13 @@
 ### 安装
 
 ```bash
-npm install @chilfish/gallery-dl-instagram
+npm install @chilfish/ins-sdk
 ```
 
 ### SDK 使用
 
 ```ts
-import { createSDK } from '@chilfish/gallery-dl-instagram/node'
+import { createSDK } from '@chilfish/ins-sdk/node'
 
 const ig = await createSDK({
   cookies: 'ds_user_id=...; sessionid=...; csrftoken=...',
@@ -51,7 +51,7 @@ const ig = await createSDK({
 ### 自定义 Adapter（非 Node.js 环境）
 
 ```ts
-import { InstagramSDK } from '@chilfish/gallery-dl-instagram'
+import { InstagramSDK } from '@chilfish/ins-sdk'
 
 const ig = new InstagramSDK({
   http: myHttpClient,   // 浏览器 fetch / Deno / Edge
@@ -63,7 +63,7 @@ const ig = new InstagramSDK({
 ### CLI
 
 ```bash
-# 全局安装后使用 bin 名 `dl-ins`（或 npx -p @chilfish/gallery-dl-instagram dl-ins ...）
+# 全局安装后使用 bin 名 `dl-ins`（或 npx -p @chilfish/ins-sdk dl-ins ...）
 # 下载单个帖子
 dl-ins https://www.instagram.com/p/ABC123/ --cookies="..."
 

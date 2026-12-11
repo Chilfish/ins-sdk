@@ -1,6 +1,6 @@
 # Changelog
 
-本文件记录 `@chilfish/gallery-dl-instagram` 的用户可见变化。格式参考 [Keep a Changelog](https://keepachangelog.com/)，版本遵循 [SemVer](https://semver.org/)。
+本文件记录 `@chilfish/ins-sdk` 的用户可见变化。格式参考 [Keep a Changelog](https://keepachangelog.com/)，版本遵循 [SemVer](https://semver.org/)。
 
 ## 0.3.1 (2026-11-25)
 

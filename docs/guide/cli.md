@@ -9,11 +9,11 @@
 
 ```bash
 # 全局安装后可直接用 bin 名
-npm install -g @chilfish/gallery-dl-instagram
+npm install -g @chilfish/ins-sdk
 dl-ins <url>
 
 # 不安装时通过 npx 调 bin
-npx -p @chilfish/gallery-dl-instagram dl-ins <url>
+npx -p @chilfish/ins-sdk dl-ins <url>
 ```
 
 开发时直接跑源码：

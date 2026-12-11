@@ -3,14 +3,14 @@
  *
  * ## Pure SDK (browser / Deno / Edge / Node.js)
  * ```ts
- * import { InstagramSDK } from '@chilfish/gallery-dl-instagram'
+ * import { InstagramSDK } from '@chilfish/ins-sdk'
  * const ig = new InstagramSDK({ http: myHttpClient })
  * for await (const msg of ig.extract('https://www.instagram.com/p/ABC123/')) { ... }
  * ```
  *
  * ## Node.js convenience (native fetch + fs)
  * ```ts
- * import { createSDK } from '@chilfish/gallery-dl-instagram/node'
+ * import { createSDK } from '@chilfish/ins-sdk/node'
  * const ig = await createSDK({ cookies: 'ds_user_id=...; sessionid=...' })
  * await ig.download('https://www.instagram.com/p/ABC123/', './downloads')
  * ```

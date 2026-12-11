@@ -44,7 +44,7 @@ export function createBunProxyHttpClient(proxy: string): HttpClient {
  * Creates a proxy `HttpClient` for the current runtime.
  *
  * Bun uses the native fetch proxy option. Node must use `createProxyFetch`
- * from `@chilfish/gallery-dl-instagram/node`, which adds the optional undici
+ * from `@chilfish/ins-sdk/node`, which adds the optional undici
  * dispatcher; the core entry intentionally does not import undici so Workers
  * stay buildable.
  */
@@ -54,7 +54,7 @@ export function createProxyHttpClient(proxy: string): HttpClient {
 
   throw new Error(
     'Native proxy support is only available on Bun. '
-    + 'On Node use `createProxyFetch` from `@chilfish/gallery-dl-instagram/node`; '
+    + 'On Node use `createProxyFetch` from `@chilfish/ins-sdk/node`; '
     + 'Workers, Deno and browsers have no native proxy option.',
   )
 }

@@ -1,6 +1,6 @@
 # Git 开发流程
 
-**项目**: `@chilfish/gallery-dl-instagram`（CLI: `dl-ins`） | **最后更新**: 2026-11-14
+**项目**: `@chilfish/ins-sdk`（CLI: `dl-ins`） | **最后更新**: 2026-11-14
 
 > 本文档对齐 weibo-sdk 的 Git Workflow 规范，适配本仓库（TypeScript 库 + Bun + Vitest + tsdown）技术栈。根级硬约束见 [AGENTS.md](../../AGENTS.md)。
 
@@ -109,7 +109,7 @@ bun run build         # tsdown（SDK + CLI 双构建）
 
 ## 发布流程
 
-`@chilfish/gallery-dl-instagram` 由 tag 触发的 GitHub Actions 发布到 npm，使用 npm Trusted Publisher（OIDC），**不保存长期 token**。
+`@chilfish/ins-sdk` 由 tag 触发的 GitHub Actions 发布到 npm，使用 npm Trusted Publisher（OIDC），**不保存长期 token**。
 
 ### 一键发布（默认路径）
 
@@ -130,7 +130,7 @@ bun run build         # tsdown（SDK + CLI 双构建）
    - `npm publish --provenance --access public`（OIDC 换取短时 token）
    - 只负责发布 npm，不自动创建 GitHub Release
 4. 发布成功后手写 GitHub Release：以 CHANGELOG 版本节为底稿，正文首段引用对应 issue，末尾写 `Closes #<n>`，用 `gh release create v<version> --notes-file <file>` 提交
-5. 发布后核验：`npm view @chilfish/gallery-dl-instagram dist-tags`、`npm stage list @chilfish/gallery-dl-instagram`、GitHub Release、npm 页面的 provenance
+5. 发布后核验：`npm view @chilfish/ins-sdk dist-tags`、`npm stage list @chilfish/ins-sdk`、GitHub Release、npm 页面的 provenance
 
 > npm 11 发布后会先进入 `Validating` 状态数分钟，期间 `npm view <pkg>@<version>` 仍是 404、`dist-tags` 也不会更新。用 `npm stage list <pkg>` 确认状态，**不要因此重复发布**；校验通过后版本自动出现在 registry。
 
@@ -142,7 +142,7 @@ bun run build         # tsdown（SDK + CLI 双构建）
 
 1. **首段一句话**：本版做了什么、影响到谁，带上对应 issue 的 `#<n>`；`Closes #<n>` 放在正文最后一行。
 2. **分节**：`### 新增` / `### 修复` / `### 变更` / `### 升级提示`（按需出现），每条变化一行，写调用方能观察到的结果——新增的字段 / 方法 / 错误码、行为变化、命令用法。
-3. **结尾**：`### 安装` + `npm install @chilfish/gallery-dl-instagram@<version>`。
+3. **结尾**：`### 安装` + `npm install @chilfish/ins-sdk@<version>`。
 
 写法约束：
 
@@ -155,7 +155,7 @@ bun run build         # tsdown（SDK + CLI 双构建）
 
 ### 发布凭据
 
-- npm Trusted Publisher 绑定 `Chilfish/gallery-dl-ins` + `publish.yml`，权限为 publish / stage publish / dist-tag
+- npm Trusted Publisher 绑定 `Chilfish/ins-sdk` + `publish.yml`，权限为 publish / stage publish / dist-tag
 - workflow 需要 `permissions.id-token: write`（换取 OIDC token）；`contents` 保持只读，GitHub Release 由维护者手动创建
 - 不使用 `NPM_TOKEN` / `NODE_AUTH_TOKEN`；`actions/setup-node` 不配置 `registry-url`，避免写入占位 token 的 `.npmrc`
 - 首次配置后必须在 npm 要求的期限内成功发布一次，Trusted Publisher 才会从 `Pending validation` 变为生效

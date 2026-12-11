@@ -2,14 +2,14 @@
 
 **日期**：2026-05-31
 **严重程度**：高 — CLI 在 `npx` 环境下无法运行
-**影响范围**：所有通过 `npx @chilfish/gallery-dl-instagram` 使用的用户
+**影响范围**：所有通过 `npx @chilfish/ins-sdk` 使用的用户
 
 ## 根因分析
 
 ### 症状
 
 ```bash
-$ npx @chilfish/gallery-dl-instagram@latest -v
+$ npx @chilfish/ins-sdk@latest -v
 Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'axios' imported from dist/dl-ins.mjs
 ```
 

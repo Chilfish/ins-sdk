@@ -1,16 +1,16 @@
 {
-  "name": "@chilfish/gallery-dl-instagram",
+  "name": "@chilfish/ins-sdk",
   "type": "module",
   "version": "0.3.1",
   "description": "Instagram extraction pipeline — platform-agnostic SDK + CLI",
   "license": "GPL-2.0-only",
-  "homepage": "https://github.com/Chilfish/gallery-dl-ins#readme",
+  "homepage": "https://github.com/Chilfish/ins-sdk#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Chilfish/gallery-dl-ins.git"
+    "url": "git+https://github.com/Chilfish/ins-sdk.git"
   },
   "bugs": {
-    "url": "https://github.com/Chilfish/gallery-dl-ins/issues"
+    "url": "https://github.com/Chilfish/ins-sdk/issues"
   },
   "keywords": [
     "instagram",

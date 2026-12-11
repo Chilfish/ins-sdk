@@ -5,7 +5,7 @@
  * For Node.js convenience (cookies → HttpClient), use ``createSDK()`` from ``./node``.
  *
  * ```ts
- * import { InstagramSDK } from '@chilfish/gallery-dl-instagram'
+ * import { InstagramSDK } from '@chilfish/ins-sdk'
  * const ig = new InstagramSDK({ http: myHttpClient })
  * for await (const msg of ig.extract('https://www.instagram.com/p/ABC123/')) { ... }
  * ```
@@ -112,7 +112,7 @@ export class InstagramSDK {
     if (!this.storage) {
       throw new Error(
         'download() requires a Storage implementation — '
-        + 'pass { storage } to the constructor (use createSDK() from "@chilfish/gallery-dl-instagram/node" for fs output).',
+        + 'pass { storage } to the constructor (use createSDK() from "@chilfish/ins-sdk/node" for fs output).',
       )
     }
 
