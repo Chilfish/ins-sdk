@@ -2,6 +2,29 @@
 
 本文件记录 `@chilfish/ins-sdk` 的用户可见变化。格式参考 [Keep a Changelog](https://keepachangelog.com/)，版本遵循 [SemVer](https://semver.org/)。
 
+## 0.3.2 (2026-12-12)
+
+包名改为 `@chilfish/ins-sdk`；共创帖子的其他作者资料带上头像地址，SDK 与导出脚本都能拿到完整头像。
+
+### 修复
+
+- `ParsedPost.coauthors` 保留 `full_name` 与 `profile_pic_url`，REST 与 GraphQL 两条解析路径结果一致。
+- 导出数据中的共创作者头像补全为 HD 地址；媒体下载按作者分别保存头像，帖子作者与共创作者各自对应自己的头像。
+
+### 变更
+
+- npm 包名改为 `@chilfish/ins-sdk`，公开子路径与 `dl-ins` 命令保持不变。
+
+  | 旧包名 | 新包名 |
+  | --- | --- |
+  | `@chilfish/gallery-dl-instagram` | `@chilfish/ins-sdk` |
+
+### 安装
+
+```bash
+npm install @chilfish/ins-sdk@0.3.2
+```
+
 ## 0.3.1 (2026-11-25)
 
 单帖图片不再被截到 1080px，下载到的是作者上传的原始尺寸。

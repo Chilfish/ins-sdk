@@ -1,7 +1,7 @@
 {
   "name": "@chilfish/ins-sdk",
   "type": "module",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Instagram extraction pipeline — platform-agnostic SDK + CLI",
   "license": "GPL-2.0-only",
   "homepage": "https://github.com/Chilfish/ins-sdk#readme",
