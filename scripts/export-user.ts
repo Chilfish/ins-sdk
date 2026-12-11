@@ -5,6 +5,7 @@
  * Example: bun run scripts/export-user.ts https://www.instagram.com/meeeei.gt/
  *
  * Output: data/<username>.json → { user: {...}, posts: [...] }
+ * 共创作者头像（avatar_url）会补全为 HD 地址。
  *
  * 依赖：
  *   - INSTAGRAM_COOKIES（环境变量或项目根目录 .env 文件）
@@ -52,7 +53,12 @@ export interface IGPost {
   avatar_url?: string
   created_at?: string
   location_name?: string
-  coauthors?: { username: string, fullname: string }[]
+  coauthors?: {
+    id?: string
+    username: string
+    fullname?: string
+    avatar_url?: string
+  }[]
   verified?: boolean
   audio?: IGAudio
   captionTranslation?: string
@@ -328,6 +334,13 @@ function convertToIGPost(meta: Metadata): IGPost | null {
     story_link_type: f.story_link_type as string | undefined,
   }))
 
+  const rawCoauthors = meta.coauthors as Array<{
+    id?: string
+    username: string
+    full_name?: string
+    profile_pic_url?: string
+  }> | undefined
+
   return {
     id: (meta.post_shortcode as string) ?? '',
     post_id: (meta.post_id as string) ?? '',
@@ -344,9 +357,74 @@ function convertToIGPost(meta: Metadata): IGPost | null {
     location_name:
       (meta.location_slug as string | undefined)
       ?? (meta.location_name as string | undefined),
-    coauthors: meta.coauthors as IGPost['coauthors'],
+    coauthors: rawCoauthors?.map(c => ({
+      id: c.id,
+      username: c.username,
+      fullname: c.full_name,
+      avatar_url: c.profile_pic_url,
+    })),
     verified: (user?.is_verified ?? meta.is_verified) as boolean | undefined,
     audio,
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+//  共创作者头像
+// ═══════════════════════════════════════════════════════
+
+/**
+ * 共创作者在 API 响应里只有低分辨率 profile_pic_url，
+ * 逐人拉取完整资料补成 HD 头像；失败时保留原始低清地址。
+ */
+async function enrichCoauthorAvatars(
+  restApi: InstagramRestAPI,
+  posts: IGPost[],
+): Promise<void> {
+  const targets = new Map<string, { id?: string, username: string }>()
+  for (const post of posts) {
+    for (const coauthor of post.coauthors ?? []) {
+      const key = coauthor.id || coauthor.username
+      if (!key || targets.has(key))
+        continue
+      targets.set(key, { id: coauthor.id, username: coauthor.username })
+    }
+  }
+  if (targets.size === 0)
+    return
+
+  console.log(`\n🖼️  补全共创作者头像: ${targets.size} 人`)
+  const avatars = new Map<string, string>()
+  const errors: string[] = []
+
+  for (const [key, target] of targets) {
+    try {
+      const raw = target.id
+        ? await restApi.userById(target.id)
+        : await restApi.userByScreenName(target.username)
+
+      const { profileImage } = normalizeUser(raw as unknown as Record<string, unknown>)
+      if (profileImage)
+        avatars.set(key, profileImage)
+    }
+    catch (err) {
+      errors.push(`@${target.username}: ${err instanceof Error
+        ? err.message
+        : String(err)}`)
+    }
+  }
+
+  for (const post of posts) {
+    for (const coauthor of post.coauthors ?? []) {
+      const avatar = avatars.get(coauthor.id || coauthor.username)
+      if (avatar)
+        coauthor.avatar_url = avatar
+    }
+  }
+
+  if (errors.length > 0) {
+    console.error(`\n⚠️  共创作者头像获取失败 (${errors.length}):`)
+    for (const message of errors)
+      console.error(`  - ${message}`)
   }
 }
 
@@ -407,7 +485,10 @@ async function main(): Promise<void> {
   const posts = await collectAll(ig, userUrl)
   console.log(`✅ 收集完成: ${posts.length} 个帖子`)
 
-  // ── 3. 合并输出 ──
+  // ── 3. 补全共创作者头像 ──
+  await enrichCoauthorAvatars(restApi, posts)
+
+  // ── 4. 合并输出 ──
   const result: ExportResult = { user, posts }
   const json = JSON.stringify(result, null, 2)
   const outPath = `data/${username}.json`

@@ -58,7 +58,12 @@ export function parsePostGraphql(
 
   const coauthors = post.coauthor_producers as InstagramUser[] | undefined
   if (coauthors?.length) {
-    data.coauthors = coauthors.map(u => ({ id: u.id ?? u.pk, username: u.username }))
+    data.coauthors = coauthors.map(u => ({
+      id: u.id ?? u.pk,
+      username: u.username,
+      full_name: u.full_name,
+      profile_pic_url: u.profile_pic_url,
+    }))
   }
 
   const sidecar = post.edge_sidecar_to_children as

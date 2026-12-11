@@ -265,6 +265,13 @@ interface ParsedPost {
   _files: ParsedMedia[]
   // + expires / highlight_title / tagged_* / subscription / typename
 }
+
+interface Coauthor {
+  id: string
+  username: string
+  full_name?: string
+  profile_pic_url?: string   // 低分辨率原图；需要 HD 时用 userById 补全
+}
 ```
 
 ### `ParsedMedia` — 文件元数据

@@ -203,14 +203,24 @@ describe('parsePostRest', () => {
       user: mockUser,
       image_versions2: mockImage,
       coauthor_producers: [
-        { pk: '99999', username: 'coauthor1', full_name: 'Co Author' },
+        {
+          pk: '99999',
+          username: 'coauthor1',
+          full_name: 'Co Author',
+          profile_pic_url: 'https://example.com/coauthor1.jpg',
+        },
       ],
     }
 
     const result = parsePostRest(post, cfg)
 
     expect(result.coauthors).toBeDefined()
-    expect(result.coauthors![0]!.username).toBe('coauthor1')
+    expect(result.coauthors![0]).toEqual({
+      id: '99999',
+      username: 'coauthor1',
+      full_name: 'Co Author',
+      profile_pic_url: 'https://example.com/coauthor1.jpg',
+    })
   })
 
   it('handles post with location', () => {
@@ -321,6 +331,43 @@ describe('parsePostGraphql', () => {
     expect(result._files).toHaveLength(2)
     expect(result._files[0]!.display_url).toBe('https://example.com/sc1.jpg')
     expect(result._files[1]!.video_url).toBe('https://example.com/sc2.mp4')
+  })
+
+  it('preserves coauthor profile data', () => {
+    const post = {
+      __typename: 'GraphSidecar',
+      id: '3400000000000000106',
+      shortcode: 'CollabGql',
+      taken_at_timestamp: 1700000000,
+      owner: {
+        id: '12345',
+        pk: '12345',
+        username: 'testuser',
+        full_name: 'Test User',
+      },
+      edge_media_to_caption: { edges: [] },
+      display_url: 'https://example.com/gql.jpg',
+      dimensions: { width: 1080, height: 1080 },
+      coauthor_producers: [
+        {
+          pk: '99999',
+          username: 'coauthor1',
+          full_name: 'Co Author',
+          profile_pic_url: 'https://example.com/coauthor1.jpg',
+        },
+      ],
+    }
+
+    const result = parsePostGraphql(post, cfg)
+
+    expect(result.coauthors).toEqual([
+      {
+        id: '99999',
+        username: 'coauthor1',
+        full_name: 'Co Author',
+        profile_pic_url: 'https://example.com/coauthor1.jpg',
+      },
+    ])
   })
 
   it('handles pinned users', () => {

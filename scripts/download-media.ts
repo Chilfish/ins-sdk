@@ -14,6 +14,7 @@
  *
  * 产出:
  *   {outdir}/instagram/{username}/DZXRbpLBbu6-1.jpg ...
+ *   {outdir}/instagram/{username}/{author}.jpg — 各作者头像
  *   {input}.cdn.json — 替换后的 JSON（格式与输入一致）
  */
 
@@ -72,6 +73,11 @@ interface IGPost {
   media: IGMedia[]
   avatar_url?: string
   created_at?: string
+  coauthors?: {
+    id?: string
+    username: string
+    avatar_url?: string
+  }[]
   [k: string]: unknown
 }
 
@@ -91,6 +97,13 @@ interface DownloadTask {
   /** 要下载的实际 URL（video 优先） */
   srcUrl: string
   ext: string
+  localPath: string
+  cdnUrl: string
+}
+
+interface AvatarTarget {
+  username: string
+  srcUrl: string
   localPath: string
   cdnUrl: string
 }
@@ -166,24 +179,37 @@ async function main() {
     }
   }
 
-  // 头像 — 优先用 user.profileImage（HD），否则从帖子取
-  let avatarCdnUrl: string | undefined
-  const avatarSrc = user?.profileImage
-    ?? posts.find(p => p.avatar_url)?.avatar_url
+  // 头像 — 按作者用户名分别下载：主用户、帖子作者、共创作者
+  const avatars = new Map<string, AvatarTarget>()
 
-  if (avatarSrc) {
-    const avExt = extractExt(avatarSrc)
-    const avFilename = `${username}.${avExt}`
-    const avLocalPath = join(baseDir, avFilename)
-    avatarCdnUrl = `https://s3.chilfish.top/instagram/${username}.${avExt}`
-    // 插入队首优先下载
+  const addAvatar = (name: string | undefined, srcUrl: string | undefined): void => {
+    if (!name || !srcUrl || avatars.has(name))
+      return
+    const ext = extractExt(srcUrl)
+    avatars.set(name, {
+      username: name,
+      srcUrl,
+      localPath: join(baseDir, `${name}.${ext}`),
+      cdnUrl: `https://s3.chilfish.top/instagram/${name}.${ext}`,
+    })
+  }
+
+  addAvatar(username, user?.profileImage)
+  for (const post of posts) {
+    addAvatar(post.username, post.avatar_url)
+    for (const coauthor of post.coauthors ?? [])
+      addAvatar(coauthor.username, coauthor.avatar_url)
+  }
+
+  // 插入队首优先下载
+  for (const avatar of avatars.values()) {
     tasks.unshift({
       postIdx: -1,
       mediaIdx: -1,
-      srcUrl: avatarSrc,
-      ext: avExt,
-      localPath: avLocalPath,
-      cdnUrl: avatarCdnUrl,
+      srcUrl: avatar.srcUrl,
+      ext: extractExt(avatar.srcUrl),
+      localPath: avatar.localPath,
+      cdnUrl: avatar.cdnUrl,
     })
   }
 
@@ -260,12 +286,18 @@ async function main() {
     }
   }
 
-  // 替换所有 avatar_url
-  if (avatarCdnUrl) {
-    for (const post of posts) {
-      if (post.avatar_url) {
-        post.avatar_url = avatarCdnUrl
-      }
+  // 按作者替换 avatar_url，共创作者同样处理
+  for (const post of posts) {
+    const ownAvatar = post.username
+      ? avatars.get(post.username)
+      : undefined
+    if (post.avatar_url && ownAvatar)
+      post.avatar_url = ownAvatar.cdnUrl
+
+    for (const coauthor of post.coauthors ?? []) {
+      const coauthorAvatar = avatars.get(coauthor.username)
+      if (coauthor.avatar_url && coauthorAvatar)
+        coauthor.avatar_url = coauthorAvatar.cdnUrl
     }
   }
 
@@ -274,7 +306,7 @@ async function main() {
 
   if (isNewFormat && user) {
     // 新格式：保留 user + posts
-    user.profileImage = avatarCdnUrl ?? user.profileImage ?? ''
+    user.profileImage = avatars.get(username)?.cdnUrl ?? user.profileImage ?? ''
     writeFileSync(cdnJsonPath, JSON.stringify({ user, posts }, null, 2))
   }
   else {

@@ -67,9 +67,10 @@ export function parsePostRest(
 
   if (post.coauthor_producers) {
     data.coauthors = post.coauthor_producers.map(u => ({
-      id: u.pk,
+      id: u.id ?? u.pk,
       username: u.username,
       full_name: u.full_name,
+      profile_pic_url: u.profile_pic_url,
     }))
   }
 
